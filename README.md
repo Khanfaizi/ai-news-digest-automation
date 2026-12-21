@@ -38,7 +38,7 @@ This project collects news articles from two different news sources, combines th
 
 ## Workflow Screenshot
 
-_Add your n8n workflow screenshot here._
+![Daily AI News Workflow](news-workflow.png)
 
 ## Workflow Export
 
