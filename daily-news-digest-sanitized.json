@@ -1,0 +1,324 @@
+{
+  "name": "Daily-news-trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -624,
+        288
+      ],
+      "id": "9398dfe5-ffd0-4de0-ac7b-8f726f0c70cc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://gnews.io/api/v4/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "AI"
+            },
+            {
+              "name": "lang",
+              "value": "en"
+            },
+            {
+              "name": "apikey",
+              "value": "YOUR_GNEWS_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -320,
+        192
+      ],
+      "id": "24670668-0675-468b-a9e0-44c6788b2059",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": " https://newsapi.org/v2/everything",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "AI"
+            },
+            {
+              "name": "language",
+              "value": "en"
+            },
+            {
+              "name": "sortBy",
+              "value": "publishedAt"
+            },
+            {
+              "name": "pageSize",
+              "value": "20"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "YOUR_NEWSAPI_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -336,
+        384
+      ],
+      "id": "b3c86a5b-0f74-437e-9cb0-d6e2b1ab717e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af6333cb-08b6-4f23-a08d-dce317b29e06",
+              "name": "articles",
+              "value": "={{ $json.articles }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -96,
+        192
+      ],
+      "id": "ddbaa1a0-6391-4d49-88b7-373700a9b234",
+      "name": "Article 1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0d4e908-16b9-42d9-b823-09df7df02b32",
+              "name": "articles",
+              "value": "={{ $json.articles }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        400
+      ],
+      "id": "6ae8faf3-ddc0-42c3-ae1b-469046db23da",
+      "name": "Article 2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        144,
+        272
+      ],
+      "id": "abaf61e8-59d1-4670-b314-8585869e14ca",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=**Select Top Articles**\nFrom {{$json.articles}}, choose the 15 most relevant articles related to AI technology advancements, tools, research, and applications.\n\n**Summarize Clearly**\nWrite in simple, clear, and professional Roman Urdu.\n- Convert all article summaries into Roman Urdu using English alphabets.\n- Do not use Urdu or Hindi script.\n- Keep technical AI terms such as Artificial Intelligence, Machine Learning, ChatGPT, AI Agents, LLMs, and Generative AI in English.\n- Explain technical concepts in easy Roman Urdu so everyone can understand.\n- Summarize the main point of each article in 1–2 short sentences.\n\n**Include Links**\nAfter each summary, add the original article's URL so readers can explore more.\n\n**Add the Date**\nBegin the summary with today's date:\n{{ $now.format('yyyy/MM/dd') }}\n\n**Output Format:**\n\nAI DAILY NEWS – {{ $now.format('yyyy/MM/dd') }}\n\n1. **Article Title**\n   Summary: [Roman Urdu summary]\n   Read More: [Original Article URL]\n\nContinue until all 15 articles are covered.\n\n**Important:**\n- All summaries must be in Roman Urdu.\n- Article titles can remain in English.\n- Keep formatting clean and professional.\n- Do not invent or assume information.\n- Return the final output as plain text suitable for WhatsApp and email.\n- If fewer than 15 relevant articles are available, include only the relevant ones.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        272
+      ],
+      "id": "a25293c0-1ef7-470d-9faf-b2d84984046a",
+      "name": "AI News Summary"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        416
+      ],
+      "id": "c4193851-c980-4da2-a1f1-acc44922ce57",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_N8N_CREDENTIAL_ID",
+          "name": "YOUR_N8N_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "Daily News Summary",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        272
+      ],
+      "id": "3620a25c-3e2c-4187-aaa4-85d760030171",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_N8N_CREDENTIAL_ID",
+          "name": "YOUR_N8N_CREDENTIAL_NAME"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Article 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Article 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Article 1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Article 2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI News Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI News Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI News Summary": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
